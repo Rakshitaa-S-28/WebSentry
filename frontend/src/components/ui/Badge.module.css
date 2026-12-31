@@ -1,0 +1,94 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  line-height: var(--leading-16);
+  letter-spacing: var(--tracking-mono);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-cyan);
+  flex-shrink: 0;
+}
+
+/* Hero pill badge */
+.eyebrow {
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-elevated);
+  border-color: var(--color-border);
+  color: var(--color-cyan);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Tool strip engine badge & dashboard status badge */
+.tool {
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-elevated);
+  border-color: var(--color-border);
+  color: var(--color-cyan);
+}
+
+/* Capability card category tag */
+.tag-blue {
+  padding: 3px 11px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-border);
+  color: var(--color-primary);
+}
+
+/* Capability card engine tag */
+.tag-cyan {
+  padding: 3px 11px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-border);
+  color: var(--color-cyan);
+}
+
+/* Severity pill badges (Findings table & filter pills) */
+.severity {
+  padding: 3px 11px;
+  border-radius: var(--radius-full);
+}
+
+.critical {
+  background-color: var(--color-severity-critical-bg);
+  border-color: var(--color-severity-critical-border);
+  color: var(--color-severity-critical);
+}
+
+.high {
+  background-color: var(--color-severity-high-bg);
+  border-color: var(--color-severity-high-border);
+  color: var(--color-severity-high);
+}
+
+.medium {
+  background-color: var(--color-severity-medium-bg);
+  border-color: var(--color-severity-medium-border);
+  color: var(--color-severity-medium);
+}
+
+.low {
+  background-color: var(--color-bg-tint-blue);
+  border-color: var(--color-severity-low-border);
+  color: var(--color-severity-low);
+}
+
+.info {
+  background-color: #1e293b;
+  border-color: var(--color-severity-info-border);
+  color: var(--color-severity-info);
+}

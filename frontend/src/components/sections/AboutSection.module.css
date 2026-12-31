@@ -1,0 +1,187 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.copyCol {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.paragraph {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-15);
+  line-height: var(--leading-24);
+  color: var(--color-text-secondary);
+}
+
+.callout {
+  margin: 0;
+  padding-top: var(--space-2);
+  padding-left: 18px;
+  border-left: 2px solid var(--color-primary);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--text-base);
+  line-height: var(--leading-24);
+  letter-spacing: var(--tracking-ui);
+  color: var(--color-text-primary);
+}
+
+/* --- Right Column: Converging Layers Hub Visual --- */
+.visualCol {
+  grid-column: span 6;
+  min-width: 0;
+}
+
+.diagramCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-8);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+}
+
+.nodeRow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.nodeTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 17px;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast);
+}
+
+.nodeTile:hover {
+  border-color: var(--color-border-strong);
+}
+
+.nodeLabel {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  line-height: var(--leading-16);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+.hubRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-block: -10px;
+}
+
+.hubDivider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgba(54, 77, 107, 0) 0%,
+    #364d6b 50%,
+    rgba(54, 77, 107, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.coreCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 17px 25px;
+  background-color: var(--color-bg-base);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-subtle);
+}
+
+.coreText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coreTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-base);
+  line-height: var(--leading-24);
+  letter-spacing: var(--tracking-ui);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.coreSubtitle {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  line-height: var(--leading-16);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-cyan);
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  .copyCol,
+  .visualCol {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .diagramCard {
+    padding: var(--space-5);
+    gap: var(--space-4);
+  }
+
+  .nodeRow {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .nodeTile {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 16px;
+  }
+
+  .hubRow {
+    margin-block: 0;
+  }
+
+  .coreCard {
+    width: 100%;
+    justify-content: center;
+    padding: 14px 18px;
+  }
+}

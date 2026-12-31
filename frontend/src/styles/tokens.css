@@ -1,0 +1,170 @@
+/*
+ * WebSentry Design Tokens
+ * Source of truth: Figma file "WebSentry" (node-id 1:2, 1280 x 8321 px).
+ *
+ * Notice: Figma variables were empty ({}) in this file, so these CSS custom
+ * properties map directly to the exact hex, RGBA, typography, spacing, border
+ * radius, and shadow values extracted from the Figma layers.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* --- Backgrounds & Surfaces --- */
+  --color-bg-base: #0b1220;
+  --color-bg-navbar: rgba(11, 18, 32, 0.85); /* #0b1220d9 */
+  --color-bg-surface: #101b2d;
+  --color-bg-elevated: #14243a;
+  --color-bg-tint-blue: #122642;
+  --color-bg-accent-glow-start: rgba(57, 136, 237, 0.10); /* #3988ed1a */
+  --color-bg-accent-glow-mid: rgba(66, 198, 217, 0.05);   /* #42c6d90d */
+  --color-bg-accent-glow-end: rgba(66, 198, 217, 0);      /* #42c6d900 */
+
+  /* --- Borders --- */
+  --color-border: #25364c;
+  --color-border-subtle: rgba(37, 54, 76, 0.60); /* #25364c99 */
+  --color-border-ring: rgba(37, 54, 76, 0.50);   /* #25364c80 */
+  --color-border-strong: #364d6b;
+
+  /* --- Text --- */
+  --color-text-primary: #f4f7fb;
+  --color-text-secondary: #a6b4c7;
+  --color-text-soft-blue: #d6e3ff;
+  --color-text-muted: #94a3b8;
+  --color-text-on-primary: #0b1220;
+
+  /* --- Brand Accents --- */
+  --color-primary: #3988ed;
+  --color-primary-hover: #539bf3;
+  --color-cyan: #42c6d9;
+
+  /* --- Severity Colors (Hero Dashboard Preview & Findings Table) --- */
+  --color-severity-critical: #f87171;
+  --color-severity-critical-bg: #3b1219;
+  --color-severity-critical-border: rgba(248, 113, 113, 0.30); /* #f871714d */
+
+  --color-severity-high: #fb923c;
+  --color-severity-high-bg: #3a2010;
+  --color-severity-high-border: rgba(251, 146, 60, 0.30);      /* #fb923c4d */
+
+  --color-severity-medium: #facc15;
+  --color-severity-medium-bg: #332b0d;
+  --color-severity-medium-border: rgba(250, 204, 21, 0.30);    /* #facc154d */
+
+  --color-severity-low: #60a5fa;
+  --color-severity-low-border: rgba(96, 165, 250, 0.30);       /* #60a5fa4d */
+
+  --color-severity-info: #94a3b8;
+  --color-severity-info-border: rgba(148, 163, 184, 0.30);     /* #94a3b84d */
+
+  /* --- Gradients --- */
+  --gradient-hero-ambient: linear-gradient(
+    to bottom,
+    rgba(57, 136, 237, 0.10) 0%,
+    rgba(66, 198, 217, 0.05) 50%,
+    rgba(66, 198, 217, 0) 100%
+  );
+  --gradient-headline: linear-gradient(to right, #3988ed, #42c6d9);
+  --gradient-cta-band: linear-gradient(
+    155.77deg,
+    rgba(57, 136, 237, 0.15) 0%,
+    rgb(11, 18, 32) 50%,
+    rgba(66, 198, 217, 0.10) 100%
+  );
+
+  /* --- Font Families --- */
+  --font-display: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* --- Font Sizes --- */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-13: 0.8125rem;    /* 13px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-15: 0.9375rem;    /* 15px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 2.25rem;     /* 36px */
+  --text-hero: 3.5rem;     /* 56px */
+
+  /* --- Line Heights --- */
+  --leading-16: 1rem;       /* 16px */
+  --leading-20: 1.25rem;    /* 20px */
+  --leading-24: 1.5rem;     /* 24px */
+  --leading-28: 1.75rem;    /* 28px */
+  --leading-32: 2rem;       /* 32px */
+  --leading-44: 2.75rem;    /* 44px */
+  --leading-64: 4rem;       /* 64px */
+
+  /* --- Letter Spacing --- */
+  --tracking-hero: -1.1px;
+  --tracking-h2: -0.6px;
+  --tracking-brand: -0.5px;
+  --tracking-kpi: -0.3px;
+  --tracking-h3: -0.2px;
+  --tracking-ui: -0.1px;
+  --tracking-label: 0.1px;
+  --tracking-code: 0.2px;
+  --tracking-mono: 0.5px;
+  --tracking-eyebrow: 0.6px;
+
+  /* --- Spacing Scale --- */
+  --space-1: 0.25rem;    /* 4px */
+  --space-2: 0.5rem;     /* 8px */
+  --space-3: 0.75rem;    /* 12px */
+  --space-4: 1rem;       /* 16px */
+  --space-5: 1.25rem;    /* 20px */
+  --space-6: 1.5rem;     /* 24px */
+  --space-8: 2rem;       /* 32px */
+  --space-12: 3rem;      /* 48px */
+  --space-14: 3.5rem;    /* 56px */
+  --space-24: 6rem;      /* 96px */
+
+  /* --- Layout --- */
+  --container-max: 1280px;
+  --container-narrow: 896px;
+  --container-pad-x: 48px;
+  --navbar-height: 64px;
+  --section-pad-y: 96px;
+
+  /* --- Border Radii --- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+  --radius-full: 9999px;
+
+  /* --- Shadows & Blur --- */
+  --shadow-subtle: 0 10px 15px -3px rgba(0, 0, 0, 0.10),
+    0 4px 6px -4px rgba(0, 0, 0, 0.10);
+  --shadow-dashboard: 0 24px 60px -16px rgba(4, 9, 18, 0.75),
+    0 0 0 1px rgba(37, 54, 76, 0.50);
+  --blur-navbar: blur(12px);
+
+  /* --- Transitions --- */
+  --transition-fast: 160ms ease;
+  --transition-normal: 240ms ease;
+  --transition-accordion: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* --- Z-index --- */
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-drawer: 60;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --container-pad-x: 32px;
+    --section-pad-y: 72px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --container-pad-x: 20px;
+    --section-pad-y: 56px;
+  }
+}

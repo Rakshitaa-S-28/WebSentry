@@ -1,0 +1,3 @@
+# Safe synthetic dependency fixture for WebSentry Stage 6C SCA smoke testing.
+# NEVER install this file into the project environment.
+requests==2.19.1

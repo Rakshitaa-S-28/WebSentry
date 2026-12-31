@@ -1,0 +1,144 @@
+.hero {
+  position: relative;
+  overflow-x: clip;
+}
+
+.ambientGlow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 384px;
+  background-image: var(--gradient-hero-ambient);
+  pointer-events: none;
+}
+
+.container {
+  position: relative;
+  z-index: var(--z-base);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.copyCol {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.badgeWrap {
+  max-width: 100%;
+}
+
+.badgeText {
+  white-space: normal;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-hero);
+  line-height: var(--leading-64);
+  letter-spacing: var(--tracking-hero);
+  color: var(--color-text-primary);
+}
+
+.gradientLine {
+  display: block;
+  background-image: var(--gradient-headline);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.plainLine {
+  display: block;
+}
+
+.description {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-lg);
+  line-height: var(--leading-28);
+  color: var(--color-text-secondary);
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-1);
+}
+
+.footnote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-13);
+  line-height: var(--leading-20);
+  color: var(--color-text-secondary);
+}
+
+.footnoteIcon {
+  flex-shrink: 0;
+}
+
+.previewCol {
+  grid-column: span 7;
+  min-width: 0;
+}
+
+@media (max-width: 1120px) {
+  .headline {
+    font-size: 2.75rem; /* 44px */
+    line-height: 3.25rem; /* 52px */
+  }
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+
+  .copyCol,
+  .previewCol {
+    grid-column: span 1;
+  }
+
+  .headline {
+    font-size: 2.5rem; /* 40px */
+    line-height: 3rem; /* 48px */
+  }
+}
+
+@media (max-width: 767px) {
+  .headline {
+    font-size: 2.125rem; /* 34px */
+    line-height: 2.625rem; /* 42px */
+    letter-spacing: -0.7px;
+  }
+
+  .description {
+    font-size: var(--text-base);
+    line-height: var(--leading-24);
+  }
+
+  .ctaRow {
+    width: 100%;
+  }
+
+  .ctaRow > * {
+    flex: 1 1 auto;
+  }
+}

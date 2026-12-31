@@ -1,0 +1,126 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.stepsWrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.connectorLine {
+  position: absolute;
+  top: 24px;
+  left: 40px;
+  right: 40px;
+  height: 1px;
+  background-color: var(--color-border-strong);
+  pointer-events: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stepTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.circle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  flex-shrink: 0;
+}
+
+.circleFirst {
+  border-color: var(--color-primary);
+}
+
+.circleLast {
+  border-color: var(--color-cyan);
+}
+
+.stepNumber {
+  position: relative;
+  z-index: 1;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  line-height: 18px;
+  letter-spacing: var(--tracking-code);
+  color: var(--color-cyan);
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.stepTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-base);
+  line-height: var(--leading-24);
+  letter-spacing: var(--tracking-ui);
+  color: var(--color-text-primary);
+}
+
+.stepDescription {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-13);
+  line-height: var(--leading-20);
+  color: var(--color-text-secondary);
+}
+
+.ctaWrap {
+  display: flex;
+  align-items: flex-start;
+}
+
+@media (max-width: 1023px) {
+  .connectorLine {
+    display: none;
+  }
+
+  .stepsWrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-6);
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    gap: var(--space-8);
+  }
+
+  .stepsWrap {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .ctaWrap > * {
+    width: 100%;
+  }
+}

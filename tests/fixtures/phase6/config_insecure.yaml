@@ -1,0 +1,11 @@
+debug: true
+allowed_hosts:
+  - "*"
+cors_origins: "*"
+cors_allow_credentials: true
+ssl_verify: false
+min_tls_version: TLSv1.0
+session_cookie_secure: false
+api_key: sk-DUMMYFAKECONFIGSECRET1234567890
+mongodb_uri: mongodb+srv://demoUser:demoPass123@cluster.example.net/db
+unknown_custom_key: false

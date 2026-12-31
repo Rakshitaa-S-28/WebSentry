@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: Hardened Demo API
+  version: '1.0.0'
+servers:
+  - url: https://api.example.com/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        '200':
+          description: ok
+  /items:
+    get:
+      responses:
+        '200':
+          description: list items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string

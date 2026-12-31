@@ -1,0 +1,63 @@
+{
+  "version": "1.190.0",
+  "results": [
+    {
+      "check_id": "websentry.python.command-injection.subprocess-shell-true",
+      "path": "C:\\Temp\\stage\\app.py",
+      "start": {"line": 8, "col": 5},
+      "end": {"line": 8, "col": 40},
+      "extra": {
+        "message": "Running subprocess with shell=True enables command injection.",
+        "severity": "ERROR",
+        "lines": "subprocess.run(user_cmd, shell=True)  # api_key=sk-RAWSECRETEXCERPT999999999999",
+        "metadata": {
+          "category": "security",
+          "cwe": ["CWE-78: OS Command Injection"],
+          "owasp": ["A03:2021 - Injection"],
+          "confidence": "HIGH",
+          "impact": "HIGH",
+          "likelihood": "HIGH",
+          "remediation": "Use an argument list with shell=False."
+        }
+      }
+    },
+    {
+      "check_id": "websentry.python.crypto.weak-hash",
+      "path": "C:\\Temp\\stage\\app.py",
+      "start": {"line": 10, "col": 14},
+      "end": {"line": 10, "col": 38},
+      "extra": {
+        "message": "Weak MD5 hash.",
+        "severity": "WARNING",
+        "lines": "hashlib.md5(x)",
+        "metadata": {
+          "confidence": "MEDIUM"
+        }
+      }
+    },
+    {
+      "check_id": "websentry.python.info-rule",
+      "path": "C:\\Temp\\stage\\app.py",
+      "start": {"line": 12, "col": 1},
+      "end": {"line": 12, "col": 10},
+      "extra": {
+        "message": "Informational rule.",
+        "severity": "INFO",
+        "lines": "pass",
+        "metadata": {}
+      }
+    },
+    {
+      "check_id": "websentry.python.unknown-sev",
+      "path": "C:\\Temp\\stage\\app.py",
+      "start": {"line": 15, "col": 1},
+      "end": {"line": 15, "col": 5},
+      "extra": {
+        "message": "Unknown severity rule.",
+        "lines": "pass",
+        "metadata": {}
+      }
+    }
+  ],
+  "errors": []
+}

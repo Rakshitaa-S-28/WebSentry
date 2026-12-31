@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Insecure Demo API
+  version: '1.0.0'
+servers:
+  - url: http://api.example.com/v1
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    queryKey:
+      type: apiKey
+      in: query
+      name: api_key
+paths:
+  /debug/status:
+    post:
+      security: []
+      parameters:
+        - name: password
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: debug
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  password_hash:
+                    type: string
+                  api_key:
+                    type: string
+  /auth/login:
+    post:
+      responses:
+        '200':
+          description: ok

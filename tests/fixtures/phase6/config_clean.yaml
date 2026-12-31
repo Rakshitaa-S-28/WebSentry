@@ -1,0 +1,11 @@
+debug: false
+allowed_hosts:
+  - app.example.com
+cors_origins:
+  - https://app.example.com
+cors_allow_credentials: true
+ssl_verify: true
+session_cookie_secure: true
+session_cookie_httponly: true
+custom_unknown_feature_flag: true
+my_unrelated_setting: "*"

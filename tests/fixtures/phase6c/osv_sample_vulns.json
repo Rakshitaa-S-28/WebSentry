@@ -1,0 +1,92 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "C:\\Temp\\staged\\requirements.txt",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "requests",
+            "version": "2.19.1",
+            "ecosystem": "PyPI"
+          },
+          "groups": [
+            {
+              "ids": ["GHSA-j8r2-6x86-q33q"],
+              "max_severity": "7.5"
+            },
+            {
+              "ids": ["PYSEC-2018-28"],
+              "max_severity": "9.1"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "id": "GHSA-j8r2-6x86-q33q",
+              "aliases": ["CVE-2018-18074"],
+              "summary": "Requests leaks Authorization: Bearer secretTokenValue999 on redirect",
+              "details": "Detailed advisory note for requests.",
+              "database_specific": {
+                "severity": "HIGH"
+              },
+              "severity": [
+                {
+                  "type": "CVSS_V3",
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+                }
+              ],
+              "affected": [
+                {
+                  "package": {
+                    "name": "requests",
+                    "ecosystem": "PyPI"
+                  },
+                  "ranges": [
+                    {
+                      "type": "ECOSYSTEM",
+                      "events": [
+                        {"introduced": "0"},
+                        {"fixed": "2.20.0"}
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "references": [
+                {"type": "ADVISORY", "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-18074"}
+              ]
+            },
+            {
+              "id": "PYSEC-2018-28",
+              "aliases": ["CVE-2018-99999", "GHSA-xxxx-yyyy-zzzz"],
+              "summary": "Critical advisory fixture.",
+              "affected": [
+                {
+                  "package": {
+                    "name": "requests",
+                    "ecosystem": "PyPI"
+                  },
+                  "ranges": [
+                    {
+                      "type": "ECOSYSTEM",
+                      "events": [{"introduced": "0"}]
+                    }
+                  ]
+                }
+              ],
+              "references": []
+            },
+            {
+              "id": "OSV-UNKNOWN-SEV-1",
+              "aliases": [],
+              "summary": "Advisory with no numeric score or severity string.",
+              "affected": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

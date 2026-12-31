@@ -1,0 +1,9 @@
+/*
+ * WebSentry Entry Stylesheet (Stage A Foundation)
+ * Loads Figma design tokens and global base CSS.
+ * Note: The Phase 1 starter health-check screen in App.jsx will be replaced
+ * by LandingPage in Stage E (after Stages B-D are reviewed).
+ */
+
+@import './tokens.css';
+@import './global.css';

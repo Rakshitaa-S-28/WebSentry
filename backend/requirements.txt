@@ -1,0 +1,31 @@
+# WebSentry Backend Dependencies
+#
+# Verified compatible with Python 3.14.7 on Windows.
+# Future-phase packages remain commented out until their phase begins.
+
+# --- Phase 1: Core FastAPI & Verification ---
+fastapi>=0.143.2
+uvicorn>=0.54.0
+pydantic>=2.14.1
+httpx>=0.28.1
+python-multipart>=0.0.32
+PyYAML>=6.0.3
+
+# --- Phase 3: MongoDB Driver ---
+# PyMongo 4.20.3 includes dnspython for mongodb+srv:// Atlas URIs and native
+# Python 3.14 wheels. Existing stdlib `.env` loader in settings.py avoids
+# adding python-dotenv as an extra dependency.
+pymongo>=4.10.0
+
+# --- Phase 4: Authentication & Password Hashing ---
+# Verified native/pure-Python compatibility on Python 3.14.7 (Windows).
+pwdlib[bcrypt]>=0.2.1
+PyJWT>=2.10.0
+email-validator>=2.2.0
+
+# --- Phase 6: Security Tool Integrations / Parsing ---
+# semgrep  (installed as CLI tool or separate environment due to native deps)
+# python-owasp-zap-v2.4  (or direct ZAP REST API via httpx)
+
+# --- Phase 7: PDF Report Generation ---
+reportlab>=4.2.5

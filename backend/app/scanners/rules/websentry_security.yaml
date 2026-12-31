@@ -1,0 +1,390 @@
+# Deterministic local Semgrep Community Edition rule pack for WebSentry (Stage 6D).
+# Runs 100% offline with `--metrics=off` — no login, no API token, no outbound telemetry.
+# Each rule carries verified CWE/OWASP metadata and concise remediation guidance.
+rules:
+  # ---------------- Python ----------------
+  - id: websentry.python.code-injection.eval-exec
+    languages: [python]
+    severity: ERROR
+    message: Dynamic code execution via eval() or exec() can lead to arbitrary code execution if input is untrusted.
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+    metadata:
+      category: security
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      remediation: Avoid eval()/exec(). Use ast.literal_eval() for safe data parsing or explicit dispatch dictionaries.
+
+  - id: websentry.python.command-injection.subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: Running subprocess with shell=True enables shell command injection when arguments contain untrusted data.
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    metadata:
+      category: security
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      impact: HIGH
+      likelihood: HIGH
+      remediation: Pass command arguments as a list and set shell=False.
+
+  - id: websentry.python.sqli.execute-fstring
+    languages: [python]
+    mode: taint
+    severity: ERROR
+    message: SQL query constructed with string concatenation or formatting may be vulnerable to SQL injection if untrusted input is included.
+    pattern-sources:
+      - patterns:
+          - pattern: $SQL
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: '(?is)^f["''][^"'']*\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|WITH)\b'
+      - patterns:
+          - pattern: $SQL + $VAR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: '(?is)^["''][^"'']*\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|WITH)\b'
+      - patterns:
+          - pattern: $SQL.format(...)
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: '(?is)^["''][^"'']*\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|WITH)\b'
+      - patterns:
+          - pattern: $SQL % $VAR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: '(?is)^["''][^"'']*\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|WITH)\b'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $CUR.execute($QUERY, ...)
+              - pattern: $CUR.executemany($QUERY, ...)
+              - pattern: $CUR.executescript($QUERY, ...)
+          - focus-metavariable: $QUERY
+    metadata:
+      category: security
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      impact: HIGH
+      likelihood: MEDIUM
+      remediation: "Use parameterized queries with placeholders (e.g., cursor.execute(\"SELECT ... WHERE id = ?\", (val,)))."
+
+  - id: websentry.python.crypto.weak-hash
+    languages: [python]
+    severity: WARNING
+    message: Weak cryptographic hash algorithm (MD5 or SHA-1) is unsuitable for password hashing or security integrity checks.
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+    metadata:
+      category: security
+      cwe: ["CWE-327: Use of a Broken or Risky Cryptographic Algorithm"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: MEDIUM
+      remediation: Use SHA-256/SHA-3 for integrity checks and Argon2, bcrypt, or scrypt for password hashing.
+
+  - id: websentry.python.deserialization.pickle-load
+    languages: [python]
+    severity: ERROR
+    message: Deserializing untrusted data with pickle can execute arbitrary Python code.
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+    metadata:
+      category: security
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: MEDIUM
+      remediation: Replace pickle with JSON or another safe, non-executing serialization format.
+
+  - id: websentry.python.yaml.unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load() without SafeLoader can execute arbitrary Python objects.
+    patterns:
+      - pattern: yaml.load($DATA, ...)
+      - pattern-not: yaml.load($DATA, Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load($DATA, Loader=yaml.CSafeLoader, ...)
+    metadata:
+      category: security
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: HIGH
+      remediation: Use yaml.safe_load() or pass Loader=yaml.SafeLoader.
+
+  - id: websentry.python.secrets.hardcoded-credential-assignment
+    languages: [python]
+    severity: WARNING
+    message: Possible hardcoded credential assigned to a sensitive variable name; verify whether this is a real secret or non-sensitive placeholder.
+    patterns:
+      - pattern: $VAR = "$VAL"
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: '(?i)^(?:[a-z0-9_]*_)?(?:api_token|api_key|database_password|db_password|password|secret_key|auth_token|access_token|client_secret)$'
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: '(?s)^.{8,}$'
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: '^(?!sk-|AKIA|gh[pousr]_|-----BEGIN)'
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: '(?i)^(?!change[-_ ]?me$|placeholder$|example$|replace[-_ ]?me$|your[-_ ].*|<.*>|\*{3,}|\.{3,}|none$|null$|test[-_ ]?only$)'
+    metadata:
+      category: security
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: MEDIUM
+      remediation: Move real credentials to environment variables or a secrets manager, and keep source-code values non-sensitive.
+
+  - id: websentry.python.tls.verify-false
+    languages: [python]
+    severity: ERROR
+    message: TLS certificate verification is disabled (verify=False), exposing outbound HTTPS connections to man-in-the-middle attacks.
+    pattern-either:
+      - pattern: requests.$METHOD(..., verify=False, ...)
+      - pattern: httpx.$METHOD(..., verify=False, ...)
+      - pattern: httpx.Client(..., verify=False, ...)
+      - pattern: httpx.AsyncClient(..., verify=False, ...)
+    metadata:
+      category: security
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: HIGH
+      remediation: Remove verify=False and trust the appropriate system or custom CA certificate bundle instead.
+
+  - id: websentry.python.xss.dynamic-html-string
+    languages: [python]
+    severity: WARNING
+    message: Dynamic HTML construction or unsafe markup helper detected. Actual XSS exploitability depends on how the output is rendered and whether proper escaping or sanitization occurs.
+    pattern-either:
+      - patterns:
+          - pattern: $HTML + $VAR
+          - metavariable-regex:
+              metavariable: $HTML
+              regex: '(?is)^["''][^"'']*<\s*(?:div|span|p|a|h[1-6]|li|ul|ol|table|tr|td|th|form|input|button|script|style|iframe|img|body|html|section|article|header|footer|main|label|strong|em|br)\b[^>]*>["'']$'
+          - pattern-not: $HTML + "..."
+      - patterns:
+          - pattern: $HTML.format(...)
+          - metavariable-regex:
+              metavariable: $HTML
+              regex: '(?is)^["''][^"'']*<\s*(?:div|span|p|a|h[1-6]|li|ul|ol|table|tr|td|th|form|input|button|script|style|iframe|img|body|html|section|article|header|footer|main|label|strong|em|br)\b[^>]*>[^"'']*["'']$'
+      - patterns:
+          - pattern: $HTML
+          - metavariable-regex:
+              metavariable: $HTML
+              regex: '(?is)^f["''][^"'']*<\s*(?:div|span|p|a|h[1-6]|li|ul|ol|table|tr|td|th|form|input|button|script|style|iframe|img|body|html|section|article|header|footer|main|label|strong|em|br)\b[^>]*>.*["'']$'
+      - patterns:
+          - pattern-either:
+              - pattern: mark_safe($DATA)
+              - pattern: Markup($DATA)
+              - pattern: flask.Markup($DATA)
+              - pattern: markupsafe.Markup($DATA)
+              - pattern: render_template_string($DATA, ...)
+              - pattern: flask.render_template_string($DATA, ...)
+          - pattern-not: mark_safe("...")
+          - pattern-not: Markup("...")
+          - pattern-not: flask.Markup("...")
+          - pattern-not: markupsafe.Markup("...")
+          - pattern-not: render_template_string("...", ...)
+          - pattern-not: flask.render_template_string("...", ...)
+    metadata:
+      category: security
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: LOW
+      remediation: Use auto-escaped templates (e.g., Jinja2 files with autoescape enabled) or escape untrusted values with html.escape() before inserting them into HTML.
+
+  - id: websentry.python.ssrf.unvalidated-request-url
+    languages: [python]
+    severity: WARNING
+    message: Outbound HTTP request uses a dynamic or variable URL. Runtime SSRF exploitability depends on caller control, URL validation, and network egress restrictions.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$METHOD($URL, ...)
+              - pattern: httpx.$METHOD($URL, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: '^(?:get|post|put|patch|delete|head|options|request)$'
+          - pattern-not: requests.$METHOD("...", ...)
+          - pattern-not: httpx.$METHOD("...", ...)
+          - focus-metavariable: $URL
+      - patterns:
+          - pattern: urllib.request.urlopen($URL, ...)
+          - pattern-not: urllib.request.urlopen("...", ...)
+          - focus-metavariable: $URL
+    metadata:
+      category: security
+      cwe: ["CWE-918: Server-Side Request Forgery (SSRF)"]
+      owasp: ["A10:2021 - Server-Side Request Forgery (SSRF)"]
+      confidence: LOW
+      remediation: Validate target URLs against an explicit scheme/host allowlist, block private/loopback/metadata IP ranges after DNS resolution, and revalidate redirect targets.
+
+  # ---------------- JavaScript / TypeScript ----------------
+  - id: websentry.js.code-injection.eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Dynamic evaluation using eval() or new Function() can allow arbitrary JavaScript execution.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+    metadata:
+      category: security
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      remediation: Avoid eval() and new Function(). Use JSON.parse() or structured logic instead.
+
+  - id: websentry.js.xss.innerhtml
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Direct assignment to innerHTML or dangerouslySetInnerHTML may introduce Cross-Site Scripting (XSS) if content is not sanitized.
+    pattern-either:
+      - pattern: $EL.innerHTML = $VAL
+      - pattern: $EL.outerHTML = $VAL
+      - pattern: document.write(...)
+      - pattern-regex: 'dangerouslySetInnerHTML\s*=\s*\{\{'
+    metadata:
+      category: security
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      remediation: Use textContent or framework auto-escaping; if HTML is required, sanitize with a vetted library such as DOMPurify.
+
+  - id: websentry.js.command-injection.child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: child_process.exec() invokes a shell and may be vulnerable to command injection if passed dynamic input.
+    pattern-either:
+      - pattern: child_process.exec(...)
+      - pattern: exec(...)
+    metadata:
+      category: security
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: LOW
+      remediation: "Use child_process.execFile() or spawn() with an argument array and shell: false."
+
+  # ---------------- Java ----------------
+  - id: websentry.java.sqli.statement-concat
+    languages: [java]
+    severity: ERROR
+    message: Executing concatenated SQL strings via Statement can enable SQL injection.
+    pattern-either:
+      - pattern: $STMT.executeQuery($A + $B)
+      - pattern: $STMT.executeUpdate($A + $B)
+      - pattern: $STMT.execute($A + $B)
+    metadata:
+      category: security
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      remediation: Use PreparedStatement with bound parameters instead of string concatenation.
+
+  # ---------------- Go ----------------
+  - id: websentry.go.tls.insecure-skip-verify
+    languages: [go]
+    severity: ERROR
+    message: Setting InsecureSkipVerify to true disables TLS certificate validation and enables man-in-the-middle attacks.
+    pattern: |
+      tls.Config{..., InsecureSkipVerify: true, ...}
+    metadata:
+      category: security
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: HIGH
+      remediation: "Remove InsecureSkipVerify: true and trust the appropriate CA certificate pool instead."
+
+  # ---------------- PHP ----------------
+  - id: websentry.php.code-injection.eval
+    languages: [php]
+    severity: ERROR
+    message: Dynamic execution using eval() or shell_exec() can lead to remote code or command execution.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: shell_exec(...)
+    metadata:
+      category: security
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      remediation: Avoid dynamic code/shell execution; use safe parameterized APIs.
+
+  # ---------------- Ruby ----------------
+  - id: websentry.ruby.code-injection.eval
+    languages: [ruby]
+    severity: ERROR
+    message: Dynamic evaluation using eval() can allow arbitrary code execution if input is untrusted.
+    pattern: eval(...)
+    metadata:
+      category: security
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      remediation: Replace eval() with explicit allowlisted dispatch logic.
+
+  # ---------------- C / C++ ----------------
+  - id: websentry.c.buffer-overflow.unsafe-string-funcs
+    languages: [c, cpp]
+    severity: ERROR
+    message: Unsafe C string/input function (gets, strcpy, strcat, sprintf) does not enforce buffer bounds and can cause memory corruption.
+    pattern-either:
+      - pattern: gets(...)
+      - pattern: strcpy(...)
+      - pattern: strcat(...)
+      - pattern: sprintf(...)
+    metadata:
+      category: security
+      cwe: ["CWE-120: Buffer Copy without Checking Size of Input"]
+      owasp: ["A06:2021 - Vulnerable and Outdated Components"]
+      confidence: HIGH
+      remediation: Use bounded alternatives such as fgets(), strncpy()/strlcpy(), strncat(), and snprintf().
+
+  # ---------------- C# ----------------
+  - id: websentry.csharp.deserialization.binaryformatter
+    languages: [csharp]
+    severity: ERROR
+    message: BinaryFormatter deserialization is unsafe and can lead to remote code execution.
+    pattern: new BinaryFormatter()
+    metadata:
+      category: security
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: HIGH
+      remediation: Replace BinaryFormatter with System.Text.Json or another safe serializer.
+
+  # ---------------- Generic Hardcoded Secrets (multi-language) ----------------
+  - id: websentry.generic.secrets.hardcoded-high-confidence-token
+    languages: [python, javascript, typescript, java, go, php, ruby, csharp, c, cpp, html]
+    severity: ERROR
+    message: High-confidence hardcoded API key, cloud credential, or private key detected in source code.
+    pattern-either:
+      - pattern-regex: '\bAKIA[0-9A-Z]{16}\b'
+      - pattern-regex: '\bsk-[A-Za-z0-9_\-]{20,}\b'
+      - pattern-regex: '\bgh[pousr]_[A-Za-z0-9]{20,}\b'
+      - pattern-regex: '-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----'
+    metadata:
+      category: security
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      remediation: Revoke and rotate the credential immediately, and load secrets from environment variables or a secrets manager.
+
+  # ---------------- HTML ----------------
+  - id: websentry.html.inline-event-or-http-script
+    languages: [html]
+    severity: WARNING
+    message: External script loaded over unencrypted HTTP can be tampered with in transit.
+    pattern-regex: '<script[^>]+src=["'']http://'
+    metadata:
+      category: security
+      cwe: ["CWE-829: Inclusion of Functionality from Untrusted Control Sphere"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: MEDIUM
+      remediation: Load external scripts over HTTPS and apply Subresource Integrity (integrity=...) attributes.

@@ -1,0 +1,130 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "WebSentry Synthetic API Security Test",
+    "version": "1.0.0",
+    "description": "Fictional API specification containing deliberate security documentation weaknesses for static analyzer testing. No real service or credentials."
+  },
+  "servers": [
+    {
+      "url": "https://api.demo.example.test/v1",
+      "description": "Fictional test server"
+    }
+  ],
+  "paths": {
+    "/public/profile": {
+      "get": {
+        "summary": "Get public profile",
+        "description": "Intentionally missing an operation-level security requirement.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        }
+      }
+    },
+    "/users/{userId}": {
+      "get": {
+        "summary": "Get user by ID",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User returned"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete user",
+        "description": "Destructive operation intentionally documented without an operation-level security requirement.",
+        "responses": {
+          "204": {
+            "description": "User deleted"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/admin/reports": {
+      "get": {
+        "summary": "List administrative reports",
+        "description": "Administrative endpoint intentionally has no documented security requirement.",
+        "responses": {
+          "200": {
+            "description": "Reports returned"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "summary": "Search records",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "*"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Fictional API-key scheme for documentation testing."
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "admin"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}
