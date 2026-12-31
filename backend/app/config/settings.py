@@ -89,6 +89,9 @@ class Settings:
         os.getenv("AUTH_COOKIE_SECURE", ""),
         default=(os.getenv("APP_ENV", "development").strip().lower() == "production"),
     )
+    auth_cookie_samesite: str = (
+        os.getenv("AUTH_COOKIE_SAMESITE", "lax").strip().lower() or "lax"
+    )
     mongodb_server_selection_timeout_ms: int = _parse_int(
         os.getenv("MONGODB_SERVER_SELECTION_TIMEOUT_MS", "3000"),
         default=3000,
@@ -166,6 +169,11 @@ class Settings:
     )
     semgrep_bin: str = os.getenv("SEMGREP_BIN", "semgrep")
     semgrep_config: str = os.getenv("SEMGREP_CONFIG", "")
+    semgrep_max_memory_mb: int = _parse_int(
+        os.getenv("SEMGREP_MAX_MEMORY_MB", "1024"),
+        default=1024,
+        minimum=256,
+    )
     osv_scanner_bin: str = os.getenv("OSV_SCANNER_BIN", "osv-scanner")
 
     def __repr__(self) -> str:
@@ -177,6 +185,8 @@ class Settings:
             f"mongodb_db_name={self.mongodb_db_name!r}, "
             f"jwt_configured={bool(self.jwt_secret_key)}, "
             f"jwt_algorithm={self.jwt_algorithm!r}, "
+            f"auth_cookie_secure={self.auth_cookie_secure!r}, "
+            f"auth_cookie_samesite={self.auth_cookie_samesite!r}, "
             f"zap_configured={bool(self.zap_base_url)}, "
             f"allow_private_scan_targets={self.allow_private_scan_targets!r})"
         )

@@ -24,6 +24,7 @@ from app.config.settings import Settings, settings as default_settings
 _password_hasher = PasswordHash((BcryptHasher(),))
 
 _ALLOWED_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
+_ALLOWED_COOKIE_SAMESITE = frozenset({"lax", "strict", "none"})
 _PLACEHOLDER_SECRETS = frozenset(
     {
         "change-this-to-a-long-random-secret",
@@ -33,6 +34,28 @@ _PLACEHOLDER_SECRETS = frozenset(
     }
 )
 MIN_JWT_SECRET_LENGTH = 32
+
+
+def validate_cookie_settings(
+    app_settings: Settings = default_settings,
+) -> tuple[str, bool]:
+    """Validate session cookie ``SameSite`` and ``Secure`` compatibility.
+
+    Browsers reject ``SameSite=None`` cookies unless ``Secure`` is also enabled.
+    Fails closed via ``AuthConfigurationError`` on unsafe or invalid settings.
+    """
+    samesite = (app_settings.auth_cookie_samesite or "lax").strip().lower()
+    secure = bool(app_settings.auth_cookie_secure)
+    if samesite not in _ALLOWED_COOKIE_SAMESITE:
+        raise AuthConfigurationError(
+            f"Unsupported AUTH_COOKIE_SAMESITE '{samesite}'. "
+            "Allowed: lax, strict, none."
+        )
+    if samesite == "none" and not secure:
+        raise AuthConfigurationError(
+            "AUTH_COOKIE_SAMESITE='none' requires AUTH_COOKIE_SECURE=true (HTTPS)."
+        )
+    return samesite, secure
 
 
 class AuthConfigurationError(RuntimeError):

@@ -27,6 +27,7 @@ from app.services.auth_service import AuthService, InvalidCredentialsError
 from app.utils.auth_security import (
     InvalidCredentialsTokenError,
     decode_access_token,
+    validate_cookie_settings,
 )
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
@@ -117,6 +118,7 @@ def login(
     service: AuthService = Depends(get_auth_service),
 ) -> TokenResponse:
     """Verify credentials, set HttpOnly session cookie, and return JWT payload."""
+    cookie_samesite, cookie_secure = validate_cookie_settings(settings)
     try:
         user, token = service.authenticate_user(payload)
     except InvalidCredentialsError as exc:
@@ -132,8 +134,8 @@ def login(
         value=token,
         max_age=max_age_seconds,
         httponly=True,
-        samesite="lax",
-        secure=settings.auth_cookie_secure,
+        samesite=cookie_samesite,
+        secure=cookie_secure,
         path="/",
     )
 
@@ -152,12 +154,13 @@ def login(
 )
 def logout(response: Response) -> LogoutResponse:
     """Clear the HttpOnly access token cookie."""
+    cookie_samesite, cookie_secure = validate_cookie_settings(settings)
     response.delete_cookie(
         key=settings.auth_cookie_name,
         path="/",
         httponly=True,
-        samesite="lax",
-        secure=settings.auth_cookie_secure,
+        samesite=cookie_samesite,
+        secure=cookie_secure,
     )
     return LogoutResponse(detail="Logged out successfully.")
 

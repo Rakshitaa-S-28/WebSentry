@@ -467,7 +467,7 @@ class SemgrepScanner(BaseScanner):
                 "--timeout",
                 str(per_rule_timeout),
                 "--max-memory",
-                "1024",
+                str(self._settings.semgrep_max_memory_mb),
                 str(staged_target),
             ]
             extra_env = {
